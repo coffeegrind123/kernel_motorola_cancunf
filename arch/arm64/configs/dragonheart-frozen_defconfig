@@ -8196,7 +8196,7 @@ CONFIG_DEBUG_SG=y
 CONFIG_BUG_ON_DATA_CORRUPTION=y
 # end of Debug kernel data structures
 
-# CONFIG_DEBUG_CREDENTIALS is not set
+CONFIG_DEBUG_CREDENTIALS=y
 
 #
 # RCU Debugging
