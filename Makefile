@@ -861,17 +861,22 @@ endif
 
 # Initialize all stack variables with a 0xAA pattern.
 ifdef CONFIG_INIT_STACK_ALL_PATTERN
-KBUILD_CFLAGS	+= -ftrivial-auto-var-init=pattern
+CC_FLAGS_AUTO_VAR_INIT	:= -ftrivial-auto-var-init=pattern
 endif
 
 # Initialize all stack variables with a zero value.
 ifdef CONFIG_INIT_STACK_ALL_ZERO
-KBUILD_CFLAGS	+= -ftrivial-auto-var-init=zero
+CC_FLAGS_AUTO_VAR_INIT	:= -ftrivial-auto-var-init=zero
 ifdef CONFIG_CC_HAS_AUTO_VAR_INIT_ZERO_ENABLER
 # https://github.com/llvm/llvm-project/issues/44842
-KBUILD_CFLAGS	+= -enable-trivial-auto-var-init-zero-knowing-it-will-be-removed-from-clang
+CC_FLAGS_AUTO_VAR_INIT	+= -enable-trivial-auto-var-init-zero-knowing-it-will-be-removed-from-clang
 endif
 endif
+
+# Kept in a variable so an object can opt out with CFLAGS_REMOVE
+# (arm64 syscall.o, for randomize_kstack_offset on Clang < 14).
+KBUILD_CFLAGS	+= $(CC_FLAGS_AUTO_VAR_INIT)
+export CC_FLAGS_AUTO_VAR_INIT
 
 # While VLAs have been removed, GCC produces unreachable stack probes
 # for the randomize_kstack_offset feature. Disable it for all compilers.

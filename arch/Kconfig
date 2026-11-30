@@ -1083,11 +1083,22 @@ config HAVE_ARCH_RANDOMIZE_KSTACK_OFFSET
 	  to the compiler, so it will attempt to add canary checks regardless
 	  of the static branch state.
 
+config HAVE_ARCH_RANDOMIZE_KSTACK_NO_AUTO_INIT
+	def_bool n
+	help
+	  An arch should select this symbol if it builds the object that
+	  calls add_random_kstack_offset() without stack auto-init
+	  (CFLAGS_REMOVE of $(CC_FLAGS_AUTO_VAR_INIT)). Clang before 14
+	  has no __builtin_alloca_uninitialized(), so with auto-init on it
+	  would clear the random offset area on every syscall. The arch
+	  must check that no other local in that object relies on it.
+
 config RANDOMIZE_KSTACK_OFFSET
 	bool "Support for randomizing kernel stack offset on syscall entry" if EXPERT
 	default y
 	depends on HAVE_ARCH_RANDOMIZE_KSTACK_OFFSET
-	depends on INIT_STACK_NONE || !CC_IS_CLANG || CLANG_VERSION >= 140000
+	depends on INIT_STACK_NONE || !CC_IS_CLANG || CLANG_VERSION >= 140000 || \
+		   HAVE_ARCH_RANDOMIZE_KSTACK_NO_AUTO_INIT
 	help
 	  The kernel stack offset can be randomized (after pt_regs) by
 	  roughly 5 bits of entropy, frustrating memory corruption
