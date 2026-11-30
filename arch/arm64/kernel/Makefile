@@ -14,6 +14,10 @@ CFLAGS_io.o := -D__DISABLE_TRACE_MMIO__
 # checks due to randomize_kstack_offset.
 CFLAGS_REMOVE_syscall.o	 = -fstack-protector -fstack-protector-strong
 CFLAGS_syscall.o	+= -fno-stack-protector
+# Clang < 14 auto-initializes __builtin_alloca(), which would clear the
+# random offset area on every syscall. Every local in syscall.c is
+# assigned before use, so auto-init is not needed there.
+CFLAGS_REMOVE_syscall.o	+= $(CC_FLAGS_AUTO_VAR_INIT)
 
 # Object file lists.
 obj-y			:= debug-monitors.o entry.o irq.o fpsimd.o		\
