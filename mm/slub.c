@@ -454,7 +454,13 @@ static inline unsigned int get_info_end(struct kmem_cache *s)
 #ifdef CONFIG_SLAB_CANARY
 static inline unsigned long *get_canary(struct kmem_cache *s, void *object)
 {
-	return object + get_info_end(s);
+	/*
+	 * The canary mixes in its own address. With KASAN HW tags the
+	 * object pointer carries a tag that changes between setup, alloc
+	 * and free, and __check_heap_object() strips it, so use the
+	 * untagged address everywhere.
+	 */
+	return kasan_reset_tag(object) + get_info_end(s);
 }
 
 static inline unsigned long get_canary_value(const void *canary, unsigned long value)
